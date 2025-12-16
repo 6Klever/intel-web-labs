@@ -1,6 +1,6 @@
 package com.web.dev.controller;
 
-import com.web.dev.model.Product;
+import com.web.dev.entity.Product;
 import com.web.dev.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

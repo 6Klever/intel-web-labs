@@ -1,6 +1,6 @@
 package com.web.dev.service;
 
-import com.web.dev.model.Product;
+import com.web.dev.entity.Product;  // важливо: тепер з entity, а не model
 import com.web.dev.repository.ProductRepository;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
@@ -11,7 +11,7 @@ import java.util.Optional;
 @Service
 public class ProductService {
 
-    private final ProductRepository repository;
+    private final ProductRepository repository;  // тепер JpaRepository
 
     public ProductService(ProductRepository repository) {
         this.repository = repository;
@@ -19,9 +19,16 @@ public class ProductService {
 
     @PostConstruct
     public void initData() {
-        if (repository.findAll().isEmpty()) {
-            create(new Product(null, "Laptop", 1200.0));
-            create(new Product(null, "Phone", 800.0));
+        if (repository.count() == 0) {  // count() — метод з JpaRepository
+            Product p1 = new Product();
+            p1.setName("Laptop");
+            p1.setPrice(1200.0);
+            create(p1);
+
+            Product p2 = new Product();
+            p2.setName("Phone");
+            p2.setPrice(800.0);
+            create(p2);
         }
     }
 
@@ -38,11 +45,18 @@ public class ProductService {
     }
 
     public Optional<Product> update(Long id, Product product) {
-        int updated = repository.update(id, product);
-        return updated > 0 ? repository.findById(id) : Optional.empty();
+        if (repository.existsById(id)) {
+            product.setId(id);
+            return Optional.of(repository.save(product));
+        }
+        return Optional.empty();
     }
 
     public boolean delete(Long id) {
-        return repository.deleteById(id) > 0;
+        if (repository.existsById(id)) {
+            repository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }
